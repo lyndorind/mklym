@@ -5,12 +5,14 @@ from fastapi import FastAPI
 
 from repository_lab.database import init_db
 from repository_lab.items import router as items_router
+from repository_lab.telemetry import setup_telemetry, shutdown_telemetry
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     init_db()
     yield
+    shutdown_telemetry()
 
 
 app = FastAPI(
@@ -19,6 +21,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(items_router)
+setup_telemetry(app)
 
 
 @app.get("/info")

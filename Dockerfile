@@ -26,6 +26,10 @@ COPY --from=builder /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1
 
+ENV OTEL_SERVICE_NAME=mklym \
+    OTEL_PYTHON_EXCLUDED_URLS="health" \
+    OTEL_METRIC_EXPORT_INTERVAL=10000
+
 USER appuser
 EXPOSE 8000
 

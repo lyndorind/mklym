@@ -19,3 +19,5 @@ Dockerfile
 !README.md
 codecov.yml
 sonar-project.properties
+observability/
+compose.observability.yaml
