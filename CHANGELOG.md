@@ -7,12 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
 ### Added
 
-- PR workflow building a temporary Docker image (expires after 7 days)
-- Postman integration tests run with Newman against services (PostgreSQL and the app image)
-- JMeter load test with container resource monitoring in the PR workflow
-- Docker Compose configuration (PostgreSQL volume, password passed as Docker secret)
+- OpenTelemetry instrumentation: traces, metrics (custom counters) and logs over OTLP
+- OpenTelemetry Collector (contrib) configuration
+- Docker Compose observability stack: Grafana, Loki, Tempo, Prometheus with provisioned datasources and persistent volumes
 
 ## [0.3.0] - 2026-11-25
 
@@ -21,6 +22,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Items REST API backed by PostgreSQL (SQLAlchemy, psycopg)
 - Database settings via environment variables and Docker secrets
 - Unit tests for the items API and database helpers
+- PR workflow building a temporary Docker image (expires after 7 days)
+- Postman integration tests run with Newman against services (PostgreSQL and the app image)
+- JMeter load test with container resource monitoring in the PR workflow
+- Docker Compose configuration (PostgreSQL volume, password passed as Docker secret)
+- Scheduled and manual image scanning with Trivy, Grype and Snyk (SARIF to Code Scanning)
+
+### Changed
+
+- Release workflow triggers Docker publish explicitly via workflow_dispatch
+
+### Fixed
+
+- Use valid action versions in image scan workflow
+- Sanitize Snyk SARIF before uploading to Code Scanning
+- Remove invalid security-severity from Snyk SARIF before upload
 
 ## [0.2.0] - 2026-11-15
 
@@ -52,15 +68,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pull Request template
 - GitHub Actions: збірка пакету на Pull Request
 - GitHub Actions: автоматичний тег і реліз після злиття в main
-- Scheduled and manual image scanning with Trivy, Grype and Snyk (SARIF to Code Scanning)
 
 ### Changed
 
 - README: corrected the `GET /health` response example and documented the `GET /info` endpoint
-- Release workflow triggers Docker publish explicitly via workflow_dispatch
-
-### Fixed
-
-- Use valid action versions in image scan workflow
-- Sanitize Snyk SARIF before uploading to Code Scanning
-- Remove invalid security-severity from Snyk SARIF before upload

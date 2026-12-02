@@ -1,12 +1,19 @@
+import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from opentelemetry import metrics
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from repository_lab.database import get_session
 from repository_lab.models import Item
 from repository_lab.schemas import ItemCreate, ItemRead
+
+logger = logging.getLogger(__name__)
+meter = metrics.get_meter(__name__)
+items_created = meter.create_counter("items_created", description="Created items")
+items_deleted = meter.create_counter("items_deleted", description="Deleted items")
 
 router = APIRouter(prefix="/items", tags=["items"])
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -18,6 +25,8 @@ def create_item(payload: ItemCreate, session: SessionDep) -> Item:
     session.add(item)
     session.commit()
     session.refresh(item)
+    items_created.add(1)
+    logger.info("Item created", extra={"item_id": item.id})
     return item
 
 
@@ -41,3 +50,5 @@ def delete_item(item_id: int, session: SessionDep) -> None:
         raise HTTPException(status_code=404, detail="Item not found")
     session.delete(item)
     session.commit()
+    items_deleted.add(1)
+    logger.info("Item deleted", extra={"item_id": item_id})

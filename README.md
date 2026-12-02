@@ -91,3 +91,15 @@ curl http://localhost:8000/health
 
 Set `APP_VERSION` (for example `0.3.0`) to pick an image tag; default is `latest`.
 Data is stored in the `pgdata` volume and survives `docker compose down`.
+
+## Observability stack
+
+```bash
+mkdir -p secrets
+openssl rand -hex 12 > secrets/grafana_admin_password.txt
+chmod 644 secrets/grafana_admin_password.txt
+echo "COMPOSE_FILE=compose.yaml:compose.observability.yaml" >> .env
+docker compose up -d
+```
+
+Grafana: http://localhost:3000 (user `admin`, password in `secrets/grafana_admin_password.txt`).
