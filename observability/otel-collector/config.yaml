@@ -24,6 +24,8 @@ exporters:
       insecure: true
   otlphttp/loki:
     endpoint: http://loki:3100/otlp
+  otlphttp/alloy:
+    endpoint: http://alloy:4318
   prometheus:
     endpoint: 0.0.0.0:8889
     resource_to_telemetry_conversion:
@@ -41,12 +43,12 @@ service:
     traces:
       receivers: [otlp]
       processors: [memory_limiter, resource, batch]
-      exporters: [otlp/tempo, debug]
+      exporters: [otlp/tempo, otlphttp/alloy, debug]
     metrics:
       receivers: [otlp]
       processors: [memory_limiter, resource, batch]
-      exporters: [prometheus]
+      exporters: [prometheus, otlphttp/alloy]
     logs:
       receivers: [otlp]
       processors: [memory_limiter, resource, batch]
-      exporters: [otlphttp/loki]
+      exporters: [otlphttp/loki, otlphttp/alloy]

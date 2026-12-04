@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Grafana dashboard `mklym service` provisioned from file
 - Exported Grafana alert rules
+- Grafana Alloy with remotecfg (Fleet Management), agent self-monitoring, delivery of telemetry to Grafana Cloud
 
 ### Fixed
 

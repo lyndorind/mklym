@@ -1,0 +1,71 @@
+logging {
+  level = "info"
+}
+
+// Fleet Management: remote configuration
+remotecfg {
+  url            = sys.env("GC_FM_URL")
+  id             = constants.hostname
+  poll_frequency = "1m"
+  attributes     = {"env" = "lab", "app" = "mklym"}
+
+  basic_auth {
+    username = sys.env("GC_FM_USER")
+    password = sys.env("GC_TOKEN")
+  }
+}
+
+// Telemetry from the OpenTelemetry Collector -> Grafana Cloud
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  output {
+    metrics = [otelcol.processor.batch.default.input]
+    logs    = [otelcol.processor.batch.default.input]
+    traces  = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  output {
+    metrics = [otelcol.exporter.otlphttp.cloud.input]
+    logs    = [otelcol.exporter.otlphttp.cloud.input]
+    traces  = [otelcol.exporter.otlphttp.cloud.input]
+  }
+}
+
+otelcol.auth.basic "cloud" {
+  username = sys.env("GC_INSTANCE_ID")
+  password = sys.env("GC_TOKEN")
+}
+
+otelcol.exporter.otlphttp "cloud" {
+  client {
+    endpoint = sys.env("GC_OTLP_ENDPOINT")
+    auth     = otelcol.auth.basic.cloud.handler
+  }
+}
+
+// Agent self-monitoring
+prometheus.exporter.self "alloy" {}
+
+prometheus.scrape "alloy" {
+  targets    = prometheus.exporter.self.alloy.targets
+  job_name   = "integrations/alloy"
+  forward_to = [prometheus.remote_write.cloud.receiver]
+}
+
+prometheus.remote_write "cloud" {
+  endpoint {
+    url = sys.env("GC_PROM_URL")
+
+    basic_auth {
+      username = sys.env("GC_PROM_USER")
+      password = sys.env("GC_TOKEN")
+    }
+  }
+}
